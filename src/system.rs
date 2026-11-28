@@ -87,7 +87,7 @@ impl SystemManager {
                                     &("org.freedesktop.UPower.Device"),
                                 ).await {
                                     use std::collections::HashMap;
-                                    if let Ok(props) = reply.body().deserialize::<HashMap<String, zbus::zvariant::OwnedValue>>() {
+                                    if let Ok(props) = reply.body().deserialize::<HashMap<String, zbus::OwnedVariant>>() {
                                         if let Some(v) = props.get("Percentage") {
                                             if let Ok(val) = v.downcast_ref::<f64>() {
                                                 new_status.battery_percent = Some(val);
@@ -108,7 +108,7 @@ impl SystemManager {
                                     "GetDevices",
                                     &(),
                                 ).await {
-                                    if let Ok(devices) = reply.body().deserialize::<Vec<zbus::zvariant::OwnedObjectPath>>() {
+                                    if let Ok(devices) = reply.body().deserialize::<Vec<zbus::OwnedObjectPath>>() {
                                         for dev_path in devices {
                                             if let Ok(dev_type_reply) = c.call_method(
                                                 Some("org.freedesktop.NetworkManager"),
@@ -117,7 +117,7 @@ impl SystemManager {
                                                 "Get",
                                                 &("org.freedesktop.NetworkManager.Device", "DeviceType"),
                                             ).await {
-                                                if let Ok(val) = dev_type_reply.body().deserialize::<zbus::zvariant::OwnedValue>() {
+                                                if let Ok(val) = dev_type_reply.body().deserialize::<zbus::OwnedVariant>() {
                                                     if let Ok(dev_type) = val.downcast_ref::<u32>() {
                                                         if dev_type == 2 {
                                                             if let Ok(active_ap_reply) = c.call_method(
@@ -127,8 +127,8 @@ impl SystemManager {
                                                                 "Get",
                                                                 &("org.freedesktop.NetworkManager.Device.Wireless", "ActiveAccessPoint"),
                                                             ).await {
-                                                                if let Ok(ap_val) = active_ap_reply.body().deserialize::<zbus::zvariant::OwnedValue>() {
-                                                                    if let Ok(ap_path) = ap_val.downcast_ref::<zbus::zvariant::ObjectPath>() {
+                                                                if let Ok(ap_val) = active_ap_reply.body().deserialize::<zbus::OwnedVariant>() {
+                                                                    if let Ok(ap_path) = ap_val.downcast_ref::<zbus::ObjectPath>() {
                                                                         if ap_path.as_str() != "/" {
                                                                             if let Ok(ssid_reply) = c.call_method(
                                                                                 Some("org.freedesktop.NetworkManager"),
@@ -137,7 +137,7 @@ impl SystemManager {
                                                                                 "Get",
                                                                                 &("org.freedesktop.NetworkManager.AccessPoint", "Ssid"),
                                                                             ).await {
-                                                                                if let Ok(ssid_val) = ssid_reply.body().deserialize::<zbus::zvariant::OwnedValue>() {
+                                                                                if let Ok(ssid_val) = ssid_reply.body().deserialize::<zbus::OwnedVariant>() {
                                                                                     let ssid_bytes: Result<Vec<u8>, _> = ssid_val.try_into();
                                                                                     if let Ok(ssid_bytes) = ssid_bytes {
                                                                                         new_status.wifi_ssid = Some(String::from_utf8_lossy(&ssid_bytes).to_string());
@@ -151,7 +151,7 @@ impl SystemManager {
                                                                                 "Get",
                                                                                 &("org.freedesktop.NetworkManager.AccessPoint", "Strength"),
                                                                             ).await {
-                                                                                if let Ok(strength_val) = strength_reply.body().deserialize::<zbus::zvariant::OwnedValue>() {
+                                                                                if let Ok(strength_val) = strength_reply.body().deserialize::<zbus::OwnedVariant>() {
                                                                                     if let Ok(strength) = strength_val.downcast_ref::<u8>() {
                                                                                         new_status.wifi_strength = Some(strength);
                                                                                     }
@@ -178,7 +178,7 @@ impl SystemManager {
                                     &(),
                                 ).await {
                                     use std::collections::HashMap;
-                                    type ManagedObjects = HashMap<zbus::zvariant::OwnedObjectPath, HashMap<String, HashMap<String, zbus::zvariant::OwnedValue>>>;
+                                    type ManagedObjects = HashMap<zbus::OwnedObjectPath, HashMap<String, HashMap<String, zbus::OwnedVariant>>>;
                                     if let Ok(objects) = objects_reply.body().deserialize::<ManagedObjects>() {
                                         for (_path, interfaces) in objects {
                                             if let Some(device) = interfaces.get("org.bluez.Device1") {

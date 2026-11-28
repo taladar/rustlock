@@ -343,10 +343,9 @@ impl Renderer {
     }
 
     pub(crate) fn draw_clock(&self) {
-        use chrono::Local;
-        let now = Local::now();
-        let time_str = now.format("%H:%M").to_string();
-        let date_str = now.format("%A, %B %d").to_string();
+        let now = jiff::ZonedDateTime::now();
+        let time_str = now.strftime("%H:%M").to_string();
+        let date_str = now.strftime("%A, %B %d").to_string();
         let center_x = self.width as f64 / 2.0;
         let center_y = self.height as f64 / 2.0;
 

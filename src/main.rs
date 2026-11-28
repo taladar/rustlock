@@ -105,7 +105,7 @@ impl log::Log for DualLogger {
         if self.enabled(record.metadata()) {
             let msg = format!(
                 "[{}] {}: {}",
-                chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f"),
+                jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S%.3f"),
                 record.level(),
                 record.args()
             );
@@ -488,6 +488,16 @@ impl KeyboardHandler for WaylandLock {
     ) {
         self.handle_key_event(event);
     }
+    fn repeat_key(
+        &mut self,
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+        _keyboard: &wayland_client::protocol::wl_keyboard::WlKeyboard,
+        _serial: u32,
+        event: KeyEvent,
+    ) {
+        self.handle_key_event(event);
+    }
     fn release_key(
         &mut self,
         _conn: &Connection,
@@ -504,6 +514,7 @@ impl KeyboardHandler for WaylandLock {
         _keyboard: &wayland_client::protocol::wl_keyboard::WlKeyboard,
         _serial: u32,
         modifiers: Modifiers,
+        _raw_modifiers: smithay_client_toolkit::seat::keyboard::RawModifiers,
         layout: u32,
     ) {
         let ctrl_changed = self.modifiers.ctrl != modifiers.ctrl;
@@ -775,14 +786,8 @@ impl PointerHandler for WaylandLock {
     }
 }
 
-smithay_client_toolkit::delegate_pointer!(WaylandLock);
-smithay_client_toolkit::delegate_compositor!(WaylandLock);
-smithay_client_toolkit::delegate_output!(WaylandLock);
-smithay_client_toolkit::delegate_shm!(WaylandLock);
-smithay_client_toolkit::delegate_seat!(WaylandLock);
-smithay_client_toolkit::delegate_keyboard!(WaylandLock);
 smithay_client_toolkit::delegate_registry!(WaylandLock);
-smithay_client_toolkit::delegate_session_lock!(WaylandLock);
+smithay_client_toolkit::delegate_dispatch2!(WaylandLock);
 wayland_client::delegate_noop!(WaylandLock: ignore wayland_client::protocol::wl_buffer::WlBuffer);
 
 fn main() -> Result<(), Box<dyn Error>> {

@@ -170,7 +170,7 @@ impl LockedSurface {
 
         // The clock displays %H:%M, so it only needs a redraw once per minute.
         if self.config.clock {
-            let minute = chrono::Local::now().timestamp().div_euclid(60);
+            let minute = jiff::Timestamp::now().as_second().div_euclid(60);
             if self.last_minute != minute {
                 self.last_minute = minute;
                 self.dirty = true;

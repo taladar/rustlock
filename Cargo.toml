@@ -7,7 +7,7 @@ authors = ["Jory Severijnse"]
 description = "A high-performance Wayland screen locker"
 
 [dependencies]
-smithay-client-toolkit = { version = "0.19", default-features = false, features = ["calloop", "xkbcommon"] }
+smithay-client-toolkit = { version = "0.21", default-features = false, features = ["calloop", "xkbcommon"] }
 wayland-client = { version = "0.31" }
 wayland-protocols = { version = "0.32", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
@@ -21,20 +21,15 @@ toml = { version = "1.1", default-features = false, features = ["parse", "displa
 serde = { version = "1.0", default-features = false, features = ["derive", "std"] }
 zeroize = "1.8"
 log = "0.4"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+jiff = "1.0"
 whoami = "1.6"
-zbus = { version = "5.14", default-features = false, features = ["tokio"] }
+zbus = { version = "6.5", default-features = false, features = ["tokio"] }
 mpris = "2.0"
-tokio = { version = "1.51", default-features = false, features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
+tokio = { version = "1.54", default-features = false, features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"], optional = true }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-pam-client = "0.5"
-    calloop = "0.13"
-    xkbcommon = "0.7"
-    calloop-wayland-source = "0.3"
-    resvg = { version = "0.42", default-features = false }
-    usvg = { version = "0.42", default-features = false }
-    tiny-skia = "0.11"
+pam-client = { version = "0.5", default-features = false }
+resvg = { version = "0.42", default-features = false }
 
 [features]
 default = ["networking"]
